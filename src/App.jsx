@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ShoppingCart, CheckCircle2, AlertCircle, Clock, Check, ChevronRight, Package, Info, MapPin, AlertTriangle, ShieldCheck } from 'lucide-react';
+import { ShoppingCart, CheckCircle2, AlertCircle, Clock, Check, ChevronRight, Package, Info, MapPin, AlertTriangle, ShieldCheck, Pill, Beaker, Stethoscope, Tag, RefreshCcw } from 'lucide-react';
 
 const mockData = {
   cart: [
@@ -338,6 +338,110 @@ function FulfillmentTab() {
   )
 }
 
+function AnswerFirstTab() {
+  const [view, setView] = useState('after');
+  const [context, setContext] = useState('refill'); // 'refill' | 'lab' | 'transit'
+
+  return (
+    <div className="p-4 flex flex-col gap-4 relative h-full">
+      <div className="bg-white rounded-xl p-3 shadow-sm border border-gray-100 mb-2">
+         <div className="flex justify-between items-center mb-3">
+           <span className="text-xs font-bold text-gray-500 uppercase tracking-wider">Experience</span>
+           <div className="flex bg-gray-100 rounded-lg p-1">
+             <button onClick={() => setView('before')} className={`px-4 py-1.5 text-xs font-bold rounded-md transition-all ${view === 'before' ? 'bg-white shadow text-gray-800' : 'text-gray-500'}`}>Before</button>
+             <button onClick={() => setView('after')} className={`px-4 py-1.5 text-xs font-bold rounded-md transition-all ${view === 'after' ? 'bg-white shadow text-primary' : 'text-gray-500'}`}>After</button>
+           </div>
+         </div>
+
+         {view === 'after' && (
+           <div className="flex justify-between items-center pt-3 border-t border-gray-100">
+             <span className="text-xs font-bold text-gray-500 uppercase tracking-wider">Scenario</span>
+             <div className="flex bg-gray-100 rounded-lg p-1 gap-1">
+               <button onClick={() => setContext('refill')} className={`px-2 py-1.5 text-[10px] font-bold rounded-md transition-all ${context === 'refill' ? 'bg-white shadow-sm text-primary' : 'text-gray-500'}`}>Refill</button>
+               <button onClick={() => setContext('lab')} className={`px-2 py-1.5 text-[10px] font-bold rounded-md transition-all ${context === 'lab' ? 'bg-white shadow-sm text-primary' : 'text-gray-500'}`}>Lab Result</button>
+               <button onClick={() => setContext('transit')} className={`px-2 py-1.5 text-[10px] font-bold rounded-md transition-all ${context === 'transit' ? 'bg-white shadow-sm text-primary' : 'text-gray-500'}`}>Transit</button>
+             </div>
+           </div>
+         )}
+      </div>
+
+      <div className="flex-1 transition-all duration-300">
+        {view === 'before' ? <AnswerFirstBefore /> : <AnswerFirstAfter context={context} />}
+      </div>
+    </div>
+  );
+}
+
+function AnswerFirstBefore() {
+  return (
+    <div className="grid grid-cols-2 gap-3 animate-in fade-in zoom-in duration-300">
+      <div className="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 flex flex-col items-center justify-center gap-3 hover:shadow-md transition-shadow cursor-pointer">
+        <div className="w-14 h-14 bg-orange-50 text-primary rounded-full flex items-center justify-center"><Pill className="w-7 h-7" /></div>
+        <span className="text-sm font-bold text-gray-800">Pharmacy</span>
+      </div>
+      <div className="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 flex flex-col items-center justify-center gap-3 hover:shadow-md transition-shadow cursor-pointer">
+        <div className="w-14 h-14 bg-blue-50 text-tata-blue rounded-full flex items-center justify-center"><Beaker className="w-7 h-7" /></div>
+        <span className="text-sm font-bold text-gray-800">Lab Tests</span>
+      </div>
+      <div className="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 flex flex-col items-center justify-center gap-3 hover:shadow-md transition-shadow cursor-pointer">
+        <div className="w-14 h-14 bg-purple-50 text-purple-600 rounded-full flex items-center justify-center"><Stethoscope className="w-7 h-7" /></div>
+        <span className="text-sm font-bold text-gray-800">Consult</span>
+      </div>
+      <div className="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 flex flex-col items-center justify-center gap-3 hover:shadow-md transition-shadow cursor-pointer">
+        <div className="w-14 h-14 bg-emerald-50 text-emerald-600 rounded-full flex items-center justify-center"><Tag className="w-7 h-7" /></div>
+        <span className="text-sm font-bold text-gray-800">Offers</span>
+      </div>
+    </div>
+  );
+}
+
+function AnswerFirstAfter({ context }) {
+  const content = {
+    refill: {
+      icon: <RefreshCcw className="w-8 h-8 text-primary" />,
+      title: "Reorder your BP medication",
+      desc: "3 days left. Order now to get it by Thursday.",
+      cta: "Reorder now",
+      color: "bg-orange-50",
+      borderColor: "border-primary/20",
+      btnClass: "bg-primary text-white hover:bg-primary-hover"
+    },
+    lab: {
+      icon: <AlertCircle className="w-8 h-8 text-amber-600" />,
+      title: "Your cholesterol came back high",
+      desc: "LDL 168 mg/dL, above normal range. A doctor consult is recommended.",
+      cta: "Consult a doctor",
+      color: "bg-amber-50",
+      borderColor: "border-amber-200",
+      btnClass: "bg-amber-600 text-white hover:bg-amber-700"
+    },
+    transit: {
+      icon: <Package className="w-8 h-8 text-tata-blue" />,
+      title: "Your order arrives in 18 minutes",
+      desc: "Tata 1mg Multivitamin & 2 more items are on the way.",
+      cta: "Track order",
+      color: "bg-blue-50",
+      borderColor: "border-blue-200",
+      btnClass: "bg-tata-blue text-white hover:bg-blue-800"
+    }
+  }[context];
+
+  return (
+    <div key={context} className={`bg-white rounded-2xl p-6 shadow-md border ${content.borderColor} flex flex-col items-center text-center animate-in slide-in-from-bottom-4 fade-in duration-300 relative overflow-hidden mt-2`}>
+      <div className="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-transparent via-black/5 to-transparent"></div>
+      <div className={`w-20 h-20 ${content.color} rounded-full flex items-center justify-center mb-5`}>
+        {content.icon}
+      </div>
+      <h3 className="font-bold text-xl text-gray-800 mb-2 leading-tight">{content.title}</h3>
+      <p className="text-sm text-gray-600 mb-6 font-medium px-2">{content.desc}</p>
+      
+      <button className={`w-full py-3.5 rounded-xl font-bold transition-all shadow-sm ${content.btnClass}`}>
+        {content.cta}
+      </button>
+    </div>
+  );
+}
+
 export default function App() {
   const [activeTab, setActiveTab] = useState('serviceability');
   
@@ -351,24 +455,32 @@ export default function App() {
              <ShieldCheck className="w-5 h-5 text-tata-blue ml-auto opacity-80" />
           </div>
           
-          <div className="flex bg-gray-50 p-1.5 rounded-xl border border-gray-100">
+          <div className="flex bg-gray-50 p-1.5 rounded-xl border border-gray-100 overflow-x-auto hide-scrollbar gap-1.5">
             <button 
-              className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all ${activeTab === 'serviceability' ? 'bg-primary text-white shadow-md' : 'text-gray-500 hover:bg-gray-100'}`}
+              className={`whitespace-nowrap px-3.5 py-2 text-xs font-bold rounded-lg transition-all ${activeTab === 'serviceability' ? 'bg-primary text-white shadow-md' : 'text-gray-500 hover:bg-gray-100'}`}
               onClick={() => setActiveTab('serviceability')}
             >
-              Serviceability Check
+              Serviceability
             </button>
             <button 
-              className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all ${activeTab === 'fulfillment' ? 'bg-primary text-white shadow-md' : 'text-gray-500 hover:bg-gray-100'}`}
+              className={`whitespace-nowrap px-3.5 py-2 text-xs font-bold rounded-lg transition-all ${activeTab === 'fulfillment' ? 'bg-primary text-white shadow-md' : 'text-gray-500 hover:bg-gray-100'}`}
               onClick={() => setActiveTab('fulfillment')}
             >
-              Fulfillment Status
+              Fulfillment
+            </button>
+            <button 
+              className={`whitespace-nowrap px-3.5 py-2 text-xs font-bold rounded-lg transition-all ${activeTab === 'answerFirst' ? 'bg-primary text-white shadow-md' : 'text-gray-500 hover:bg-gray-100'}`}
+              onClick={() => setActiveTab('answerFirst')}
+            >
+              Answer-First Home
             </button>
           </div>
         </div>
 
         <div className="flex-1 overflow-y-auto relative bg-gray-50 custom-scrollbar pb-6">
-          {activeTab === 'serviceability' ? <ServiceabilityTab /> : <FulfillmentTab />}
+          {activeTab === 'serviceability' && <ServiceabilityTab />}
+          {activeTab === 'fulfillment' && <FulfillmentTab />}
+          {activeTab === 'answerFirst' && <AnswerFirstTab />}
         </div>
       </div>
       <style dangerouslySetInnerHTML={{__html: `
@@ -381,6 +493,13 @@ export default function App() {
         .custom-scrollbar::-webkit-scrollbar-thumb {
           background-color: #E5E7EB;
           border-radius: 20px;
+        }
+        .hide-scrollbar::-webkit-scrollbar {
+          display: none;
+        }
+        .hide-scrollbar {
+          -ms-overflow-style: none;
+          scrollbar-width: none;
         }
       `}} />
     </div>
